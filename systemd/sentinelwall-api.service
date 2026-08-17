@@ -1,0 +1,17 @@
+[Unit]
+Description=SentinelWall Management API + Dashboard
+After=network.target sentinelwall-engine.service
+
+[Service]
+Type=simple
+User=sentinelwall
+Group=sentinelwall
+WorkingDirectory=/opt/sentinelwall
+EnvironmentFile=/etc/sentinelwall/sentinelwall.env
+ExecStart=/opt/sentinelwall/venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8000 \
+	--ssl-keyfile /etc/sentinelwall/tls.key --ssl-certfile /etc/sentinelwall/tls.crt
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

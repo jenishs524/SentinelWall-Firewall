@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  sentinelwall-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile.engine
+    container_name: sentinelwall-engine
+    network_mode: host        # required for NFQUEUE to see host traffic
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./config:/app/config
+      - ./db:/app/db
+    restart: unless-stopped
+
+  sentinelwall-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: sentinelwall-api
+    ports:
+      - "8000:8000"
+    environment:
+      - SENTINELWALL_JWT_SECRET=${SENTINELWALL_JWT_SECRET:?set a random secret in .env}
+      - SENTINELWALL_ADMIN_PASSWORD=${SENTINELWALL_ADMIN_PASSWORD:?set an admin password in .env}
+    volumes:
+      - ./config:/app/config
+      - ./db:/app/db
+      - ./dashboard:/app/dashboard
+    depends_on:
+      - sentinelwall-engine
+    restart: unless-stopped

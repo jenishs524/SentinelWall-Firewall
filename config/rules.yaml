@@ -1,0 +1,75 @@
+# SentinelWall Rule Set
+# Evaluated TOP TO BOTTOM — first match wins. Order matters!
+# General principle: specific DENY/block rules go near the top,
+# broad ALLOW rules go in the middle, default policy is always last.
+#
+# Note: every decision (allow/deny) is logged automatically by the
+# packet engine — you don't need a catch-all "log" rule here.
+#
+# action: allow | deny | rate_limit
+# proto:  tcp | udp | icmp | any
+
+rules:
+  - id: 1
+    name: "Allow established/related connections"
+    proto: any
+    state: [ESTABLISHED, RELATED]
+    action: allow
+    enabled: true
+
+  - id: 2
+    name: "Block known malicious IP ranges"
+    src: [203.0.113.0/24]
+    action: deny
+    enabled: true
+
+  - id: 3
+    name: "Allow SSH from LAN admin subnet only"
+    src: 192.168.1.0/28
+    port: 22
+    proto: tcp
+    action: allow
+    enabled: true
+
+  - id: 4
+    name: "Block SSH from anywhere else (WAN)"
+    port: 22
+    proto: tcp
+    direction: inbound
+    action: deny
+    enabled: true
+
+  - id: 5
+    name: "Block torrent/P2P common ports"
+    port: [6881, 6882, 6883, 6884, 6885, 6886, 6887, 6888, 6889]
+    proto: tcp
+    action: deny
+    enabled: false
+
+  - id: 6
+    name: "Rate-limit ICMP (anti ping-flood)"
+    proto: icmp
+    action: rate_limit
+    max_rate: "10/sec"
+    enabled: true
+
+  - id: 7
+    name: "Allow inbound HTTP/HTTPS to web server"
+    dst: 192.168.1.10
+    port: [80, 443]
+    proto: tcp
+    direction: inbound
+    action: allow
+    enabled: true
+
+  - id: 8
+    name: "Allow LAN to WAN (outbound)"
+    src: 192.168.1.0/24
+    direction: outbound
+    action: allow
+    enabled: true
+
+  - id: 9
+    name: "Default deny (fail-safe)"
+    action: deny
+    enabled: true

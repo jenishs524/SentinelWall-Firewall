@@ -1,0 +1,52 @@
+# SentinelWall Global Settings
+firewall:
+  mode: gateway              # "gateway" or "host"
+  interface_in: eth0         # WAN-facing interface
+  interface_out: eth1        # LAN-facing interface
+  nfqueue_num: 1
+  default_policy: deny       # deny = default-drop (fail-safe)
+
+rate_limiting:
+  enabled: true
+  max_connections_per_ip: 100      # per rate_window_seconds
+  rate_window_seconds: 10
+  syn_flood_threshold: 50          # SYN packets/sec per source
+
+port_scan_detection:
+  enabled: true
+  distinct_ports_threshold: 15     # distinct ports hit within window = scan
+  window_seconds: 5
+  block_duration_seconds: 3600
+
+dns_filter:
+  enabled: true
+  blocklist_file: config/dns_blocklist.txt
+  upstream_dns: ["1.1.1.1", "8.8.8.8"]
+
+geoip:
+  enabled: false
+  database_path: config/GeoLite2-Country.mmdb
+  blocked_countries: []            # e.g. ["KP", "RU"]
+
+logging:
+  db_path: db/sentinelwall.db
+  log_level: INFO
+  retention_days: 30
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  jwt_secret_env: SENTINELWALL_JWT_SECRET
+  token_expire_minutes: 60
+  default_admin_user: admin
+
+alerting:
+  smtp:
+    enabled: false
+    server: ""
+    port: 25
+    from: "sentinelwall@example.local"
+    to: []
+  slack:
+    enabled: false
+    webhook_url: ""

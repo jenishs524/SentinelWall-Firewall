@@ -1,0 +1,44 @@
+version: '3.9'
+
+services:
+  proxy:
+    image: nginx:stable-alpine
+    container_name: sentinelwall-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/sentinelwall/tls.crt:/etc/ssl/certs/sentinelwall.crt:ro
+      - /etc/sentinelwall/tls.key:/etc/ssl/private/sentinelwall.key:ro
+    depends_on:
+      - sentinelwall-api
+    restart: unless-stopped
+
+  sentinelwall-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile.engine
+    container_name: sentinelwall-engine
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./config:/app/config
+      - ./db:/app/db
+    restart: unless-stopped
+
+  sentinelwall-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: sentinelwall-api
+    environment:
+      - SENTINELWALL_JWT_SECRET=${SENTINELWALL_JWT_SECRET:?set a secret in .env}
+      - SENTINELWALL_ADMIN_PASSWORD=${SENTINELWALL_ADMIN_PASSWORD:?set admin password in .env}
+    volumes:
+      - ./config:/app/config
+      - ./db:/app/db
+      - ./dashboard:/app/dashboard
+    restart: unless-stopped

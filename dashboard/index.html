@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SentinelWall Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <div class="login-box">
+      <h1>🛡️ SentinelWall</h1>
+      <p class="subtitle">Sign in to manage your gateway firewall</p>
+      <input id="login-username" type="text" placeholder="Username" value="admin">
+      <input id="login-password" type="password" placeholder="Password" value="admin">
+      <button id="login-btn">Sign In</button>
+      <p id="login-error" class="error"></p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <nav class="sidebar">
+      <h2>🛡️ SentinelWall</h2>
+      <ul>
+        <li data-tab="overview" class="active">Dashboard</li>
+        <li data-tab="rules">Policies</li>
+        <li data-tab="traffic">Live Traffic</li>
+        <li data-tab="events">Alerts</li>
+        <li data-tab="blocked">Blocked</li>
+      </ul>
+      <button id="logout-btn">Log out</button>
+    </nav>
+
+    <main class="content">
+      <section id="tab-overview" class="tab">
+        <h1>Firewall Dashboard</h1>
+
+        <div class="stat-grid">
+          <div class="stat-card"><span class="stat-num" id="stat-total">-</span><span class="stat-label">Packets (24h)</span></div>
+          <div class="stat-card allow"><span class="stat-num" id="stat-allowed">-</span><span class="stat-label">Allowed</span></div>
+          <div class="stat-card deny"><span class="stat-num" id="stat-denied">-</span><span class="stat-label">Denied</span></div>
+          <div class="stat-card warn"><span class="stat-num" id="stat-events">-</span><span class="stat-label">Security Events</span></div>
+          <div class="stat-card"><span class="stat-num" id="stat-blocked">-</span><span class="stat-label">Active Blocks</span></div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <h3>Top Talkers</h3>
+            <ul id="top-talkers" class="ip-list"></ul>
+          </div>
+          <div class="panel">
+            <h3>Top Blocked Sources</h3>
+            <ul id="top-blocked" class="ip-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-rules" class="tab hidden">
+        <h1>Firewall Rules</h1>
+        <table class="data-table" id="rules-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Proto</th><th>Action</th><th>Enabled</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="tab-traffic" class="tab hidden">
+        <h1>Live Traffic <span class="live-dot"></span></h1>
+        <table class="data-table" id="traffic-table">
+          <thead><tr><th>Time</th><th>Src IP</th><th>Dst IP</th><th>Port</th><th>Proto</th><th>Action</th><th>Rule</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="tab-events" class="tab hidden">
+        <h1>Security Events</h1>
+        <table class="data-table" id="events-table">
+          <thead><tr><th>Time</th><th>Type</th><th>Source IP</th><th>Severity</th><th>Description</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="tab-blocked" class="tab hidden">
+        <h1>Blocked IPs</h1>
+        <div class="block-form">
+          <input id="block-ip-input" placeholder="IP address to block">
+          <input id="block-reason-input" placeholder="Reason">
+          <button id="block-ip-btn">Block</button>
+        </div>
+        <table class="data-table" id="blocked-table">
+          <thead><tr><th>IP</th><th>Reason</th><th>Blocked At</th><th>Expires</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

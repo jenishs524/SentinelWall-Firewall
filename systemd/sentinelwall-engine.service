@@ -1,0 +1,23 @@
+[Unit]
+Description=SentinelWall Firewall Packet Engine
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+# Must run as root -- NFQUEUE + raw packet access requires it.
+User=root
+WorkingDirectory=/opt/sentinelwall
+ExecStartPre=/opt/sentinelwall/scripts/setup_nftables.sh
+ExecStart=/opt/sentinelwall/venv/bin/python3 /opt/sentinelwall/core/packet_engine.py
+ExecStopPost=/opt/sentinelwall/scripts/teardown_nftables.sh
+Restart=on-failure
+RestartSec=5
+# Fail-safe watchdog: if the engine dies and doesn't restart cleanly,
+# the ExecStopPost teardown + nftables 'policy drop' means traffic
+# defaults to blocked at the input/forward chains (queue bypass rule
+# is gone once the table is torn down -- adjust to your risk tolerance).
+WatchdogSec=30
+
+[Install]
+WantedBy=multi-user.target

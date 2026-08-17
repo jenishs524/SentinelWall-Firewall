@@ -1,0 +1,36 @@
+# SentinelWall dependencies
+# NOTE: If you're on a bleeding-edge Python (3.13+), some C-extension packages
+# (NetfilterQueue, bcrypt) may not have prebuilt wheels yet and will try to
+# compile from source -- this can hang for a long time or fail outright.
+# RECOMMENDED: run this on Python 3.10-3.12 for a smooth install.
+# Check your version first: python3 --version
+
+# Core packet handling (requires libnetfilter-queue-dev at the OS level)
+NetfilterQueue>=1.1.0
+scapy>=2.5.0
+
+# API / Dashboard
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.1
+websockets>=12.0
+python-jose[cryptography]>=3.3.0
+# bcrypt 4.x dropped some legacy APIs passlib 1.7.4 expects; pin bcrypt<4
+# to avoid a common "AttributeError: module 'bcrypt' has no attribute '__about__'" crash
+bcrypt<4.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.9
+
+# Database
+sqlalchemy>=2.0.30
+
+# Config / utils
+pyyaml>=6.0.1
+python-dotenv>=1.0.1
+click>=8.1.7
+requests>=2.32.3
+
+# Optional: GeoIP blocking
+geoip2>=4.8.0
+
+# Observability / deployment
+prometheus-client>=0.20.0
